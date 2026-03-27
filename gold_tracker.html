@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>黃金記帳本</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAF8F3;--surface:#fff;--surface2:#F5F2EA;
+  --border:rgba(0,0,0,.10);--border2:rgba(0,0,0,.18);
+  --text:#1A1712;--text2:#6B6355;--text3:#9E9080;
+  --gold:#BA7517;--gold-bg:#FAEEDA;--gold-mid:#EF9F27;
+  --green:#0F6E56;--green-bg:#EAF3DE;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --r:12px;--r2:8px;
+}
+body{font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.6}
+.app{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:36px;height:36px;border-radius:10px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:18px}
+.brand-name{font-size:20px;font-weight:700}
+.tabs{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:12px;border:.5px solid var(--border2)}
+.tab{padding:8px 18px;border-radius:9px;font-size:15px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:transparent;transition:all .15s}
+.tab.active{background:var(--surface);color:var(--gold);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.10)}
+.page{display:none}.page.active{display:block}
+
+/* PRICE BANNER */
+.pbanner{background:var(--surface);border:.5px solid var(--border2);border-radius:var(--r);padding:18px 20px;margin-bottom:20px}
+.pbanner-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.pbanner-title{font-size:14px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:7px}
+.gdot{width:9px;height:9px;border-radius:50%;background:var(--gold-mid);flex-shrink:0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.pcell{background:var(--surface2);border-radius:var(--r2);padding:12px 14px}
+.pcell.hl{background:var(--gold-bg);border:.5px solid #EF9F27}
+.pcell-lbl{font-size:11px;color:var(--text3);margin-bottom:4px}
+.pcell-val{font-size:22px;font-weight:700;color:var(--text)}
+.pcell.hl .pcell-val{color:var(--gold)}
+.pcell-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.pstatus{font-size:12px;margin-top:8px;padding:6px 10px;border-radius:6px;display:none}
+.pstatus.ok{display:block;background:var(--green-bg);color:var(--green)}
+.pstatus.err{display:block;background:var(--red-bg);color:var(--red)}
+.pstatus.loading{display:block;background:var(--surface2);color:var(--text3)}
+
+/* BUTTONS */
+.btn{padding:10px 22px;border-radius:var(--r2);font-size:15px;font-weight:600;cursor:pointer;border:.5px solid var(--border2);background:transparent;color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn-gold:hover{background:#9e6310}
+.btn-sm{padding:6px 14px;font-size:13px}
+.btn-danger{color:var(--red);border-color:transparent}.btn-danger:hover{background:var(--red-bg)}
+.fetch-btn{padding:8px 16px;border-radius:var(--r2);font-size:13px;font-weight:600;cursor:pointer;border:.5px solid var(--gold);background:var(--gold-bg);color:var(--gold);transition:all .15s;white-space:nowrap}
+.fetch-btn:hover{background:var(--gold);color:#fff}
+.fetch-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* SECTION */
+.section{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:20px 22px;margin-bottom:16px}
+.section-title{font-size:17px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+
+/* FORM */
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:600;color:var(--text2)}
+.field input,.field select,.field textarea{font-size:16px;padding:10px 12px;border:.5px solid var(--border2);border-radius:var(--r2);background:var(--bg);color:var(--text);width:100%}
+.field input:focus,.field select:focus{outline:2px solid var(--gold-mid);border-color:var(--gold-mid)}
+.field .hint{font-size:12px;color:var(--text3)}
+.field textarea{min-height:70px;resize:vertical}
+
+/* DATE PRICE BOX */
+.dpbox{background:var(--gold-bg);border:.5px solid #EF9F27;border-radius:var(--r2);padding:16px;margin-bottom:14px}
+.dpbox-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.dpbox-title{font-size:13px;font-weight:700;color:var(--gold)}
+.dpbox-note{font-size:11px;color:var(--text3)}
+.dpbox-body{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.dpitem{display:flex;flex-direction:column;gap:4px}
+.dpitem .dpl{font-size:12px;color:var(--text2)}
+.dpitem input{width:130px;font-size:24px;font-weight:700;padding:7px 10px;border:.5px solid #EF9F27;border-radius:8px;background:#fff;color:var(--text)}
+.dpitem .dps{font-size:12px;color:var(--text3);margin-top:2px}
+.dpitem.secondary input{border-color:var(--border2)}
+
+/* MODE TOGGLE */
+.mode-toggle{display:flex;background:var(--surface2);border-radius:var(--r2);border:.5px solid var(--border2);overflow:hidden;margin-bottom:16px}
+.mode-btn{flex:1;padding:11px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:all .15s;text-align:center}
+.mode-btn.active{background:var(--surface);color:var(--gold);font-weight:700}
+.mpanel{display:none}.mpanel.active{display:block}
+
+/* AMOUNT BOX */
+.abox{background:var(--blue-bg);border:.5px solid #85B7EB;border-radius:var(--r2);padding:16px;margin-bottom:14px}
+.abox-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:12px}
+.aresult{background:var(--surface);border-radius:8px;padding:12px 14px;margin-top:10px;border:.5px solid var(--border2)}
+.aresult-main{font-size:20px;font-weight:700}
+.aresult-sub{font-size:13px;color:var(--text2);margin-top:4px}
+
+/* PREVIEW */
+.preview{background:var(--surface2);border-radius:var(--r2);padding:12px 14px;margin-bottom:14px;display:none;flex-wrap:wrap;gap:8px;align-items:center}
+.ptag{padding:5px 12px;border-radius:6px;font-size:13px;font-weight:600}
+.ptag-g{background:var(--gold-bg);color:var(--gold)}
+.ptag-t{background:var(--green-bg);color:var(--green)}
+.ptag-a{background:var(--surface);color:var(--text2);border:.5px solid var(--border2)}
+.ptag-up{background:var(--green-bg);color:var(--green)}
+.ptag-dn{background:var(--red-bg);color:var(--red)}
+
+/* SUMMARY */
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:20px}
+.scard{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:16px 18px}
+.scard-lbl{font-size:12px;color:var(--text3);margin-bottom:6px}
+.scard-val{font-size:24px;font-weight:700}
+.scard-val.up{color:var(--green)}.scard-val.dn{color:var(--red)}
+.scard-sub{font-size:12px;color:var(--text3);margin-top:3px}
+
+/* RECORDS */
+.rec{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:12px}
+.rec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rl-date{font-size:12px;color:var(--text3);margin-bottom:3px}
+.rl-name{font-size:18px;font-weight:700}
+.rl-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rtag{font-size:12px;padding:3px 10px;border-radius:5px;font-weight:500}
+.rtag-g{background:var(--gold-bg);color:var(--gold)}
+.rtag-f{background:var(--blue-bg);color:var(--blue)}
+.rtag-p{background:var(--surface2);color:var(--text2);border:.5px solid var(--border)}
+.rr-pnl{font-size:20px;font-weight:700}
+.rr-pnl.up{color:var(--green)}.rr-pnl.dn{color:var(--red)}.rr-pnl.flat{color:var(--text3)}
+.rr-pct{font-size:13px;margin-top:2px}
+.rr-pct.up{color:var(--green)}.rr-pct.dn{color:var(--red)}
+.rec-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding-top:12px;border-top:.5px solid var(--border)}
+.rs-lbl{font-size:11px;color:var(--text3);margin-bottom:2px}
+.rs-val{font-size:14px;font-weight:600}
+.rec-dayprice{margin-top:10px;padding:8px 12px;background:var(--gold-bg);border-radius:7px;font-size:13px;color:var(--text2);display:flex;gap:16px;flex-wrap:wrap;border:.5px solid #EF9F27}
+.rec-actions{margin-top:10px;display:flex;gap:8px;justify-content:flex-end}
+
+/* PRICE TABLE */
+.ptable{width:100%;border-collapse:collapse;font-size:14px}
+.ptable th{text-align:left;padding:8px 12px;font-size:12px;color:var(--text3);border-bottom:.5px solid var(--border2);font-weight:500}
+.ptable td{padding:10px 12px;border-bottom:.5px solid var(--border);vertical-align:middle}
+.ptable tr:last-child td{border-bottom:none}
+.ptable tr:hover td{background:var(--surface2)}
+
+/* SEARCH */
+.sbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.sbar input,.sbar select{font-size:14px;padding:9px 12px;border:.5px solid var(--border2);border-radius:var(--r2);background:var(--bg);color:var(--text)}
+.sbar input{flex:1;min-width:140px}
+
+/* MODAL */
+.mbd{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;padding:16px}
+.mbd.open{display:flex}
+.mbox{background:var(--surface);border-radius:var(--r);max-width:500px;width:100%;max-height:90vh;overflow-y:auto;padding:24px}
+.mhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.mtitle{font-size:18px;font-weight:700}
+.mclose{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2);padding:4px 8px;border-radius:6px}
+.mclose:hover{background:var(--surface2)}
+.drow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:.5px solid var(--border);font-size:15px}
+.drow:last-child{border-bottom:none}
+.dlbl{color:var(--text2)}.dval{font-weight:600;text-align:right;max-width:55%;word-break:break-word}
+.empty{text-align:center;padding:48px 0;color:var(--text3);font-size:15px}
+@media(max-width:520px){.tab{padding:8px 10px;font-size:13px}.scard-val{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- NAV -->
+<div class="nav">
+  <div class="brand">
+    <div class="brand-icon">🥇</div>
+    <span class="brand-name">黃金記帳本</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="goPage('dashboard')">📊 總覽</button>
+    <button class="tab" onclick="goPage('add')">➕ 新增</button>
+    <button class="tab" onclick="goPage('records')">📋 紀錄</button>
+    <button class="tab" onclick="goPage('prices')">📅 歷史金價 ＆ 備份</button>
+  </div>
+</div>
+
+<!-- TODAY PRICE BANNER -->
+<div class="pbanner">
+  <div class="pbanner-top">
+    <div class="pbanner-title"><span class="gdot"></span>今日金價總覽</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="fetch-btn" id="fetch-intl-btn" onclick="fetchIntlPrice()" style="background:var(--blue-bg);border-color:var(--blue);color:var(--blue);">🌍 抓取國際金價</button>
+      <button class="fetch-btn" id="fetch-btn" onclick="fetchToday()">🏦 更新台銀金價</button>
+    </div>
+  </div>
+
+  <!-- 四欄一列：國際金價 ／ 台銀牌告 ／ 美元匯率 ／ 銀樓牌價 -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;">
+
+    <!-- 欄1：即時國際黃金價格 -->
+    <div style="background:var(--blue-bg);border:.5px solid #85B7EB;border-radius:var(--r2);padding:16px;">
+      <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:12px;">🌍 即時國際黃金價格</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">美元 / 盎司</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <input type="number" id="intl-usd-live" placeholder="—" min="0" step="0.01"
+          style="width:130px;font-size:28px;font-weight:700;padding:4px 8px;border:.5px solid #85B7EB;border-radius:8px;background:#fff;color:var(--text);line-height:1.2;"
+          oninput="syncIntl()" />
+        <span style="font-size:13px;color:var(--blue);font-weight:600;">美元/盎司</span>
+      </div>
+      <div style="border-top:.5px solid #85B7EB;padding-top:10px;margin-top:4px;">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px;">換算台幣</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <div><div style="font-size:20px;font-weight:700;color:var(--blue)" id="live-twdg">—</div><div style="font-size:11px;color:var(--text3)">新台幣/克</div></div>
+          <div><div style="font-size:20px;font-weight:700;color:var(--blue)" id="live-twdq">—</div><div style="font-size:11px;color:var(--text3)">新台幣/錢</div></div>
+        </div>
+      </div>
+      <div id="intl-live-status" style="font-size:11px;color:var(--text3);margin-top:8px;"></div>
+    </div>
+
+    <!-- 欄2：台銀牌告 / 銀樓參考 -->
+    <div style="background:var(--gold-bg);border:.5px solid #EF9F27;border-radius:var(--r2);padding:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:12px;color:var(--gold);font-weight:600;" id="bank-label">🏦 台銀牌告黃金價格</div>
+        <div style="font-size:11px;color:var(--text3);">新台幣 / 錢</div>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:4px;">買進（你賣出）</div>
+          <div style="font-size:28px;font-weight:700;color:var(--text)" id="tb-qian">—</div>
+          <div style="font-size:11px;color:var(--text3)" id="tb-g-sub">—</div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:4px;">賣出（你買入）</div>
+          <div style="font-size:28px;font-weight:700;color:var(--gold)" id="ts-qian">—</div>
+          <div style="font-size:11px;color:var(--text3)" id="ts-g-sub">—</div>
+        </div>
+      </div>
+      <!-- 假日銀樓參考 -->
+      <div id="jinya-ref" style="border-top:.5px solid #EF9F27;padding-top:8px;margin-top:4px;display:none;">
+        <div style="font-size:11px;color:var(--gold);font-weight:600;margin-bottom:4px;">🏪 銀樓參考（國際金價換算）</div>
+        <div style="font-size:12px;color:var(--text2);" id="jinya-text">—</div>
+      </div>
+      <div id="intl-vs-bot" style="font-size:12px;color:var(--text2);margin-top:8px;padding:5px 8px;background:#fff8ee;border-radius:6px;display:none;"></div>
+    </div>
+
+    <!-- 欄3：美元匯率 + 手動調整 -->
+    <div style="background:var(--surface2);border:.5px solid var(--border2);border-radius:var(--r2);padding:16px;">
+      <div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:12px;">💱 最新美元匯率</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">台幣 / 美元</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;">
+        <input type="number" id="intl-rate-live" value="32.5" min="0" step="0.0001"
+          style="width:130px;font-size:28px;font-weight:700;padding:4px 8px;border:.5px solid var(--border2);border-radius:8px;background:#fff;color:var(--text);"
+          oninput="syncIntl()" />
+        <span style="font-size:13px;color:var(--text2);font-weight:600;">台幣/美元</span>
+      </div>
+      <div style="border-top:.5px solid var(--border2);padding-top:10px;">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">✏️ 手動調整台銀牌告（台幣/克）</div>
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+          <input type="number" id="m-sell" placeholder="賣出" min="0" step="1"
+            style="width:90px;font-size:15px;font-weight:600;padding:5px 8px;border:.5px solid var(--border2);border-radius:7px;background:var(--bg);color:var(--text);"
+            oninput="manualPrice()" />
+          <span style="font-size:12px;color:var(--text3);">賣出/克</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="number" id="m-buy" placeholder="買進" min="0" step="1"
+            style="width:90px;font-size:15px;font-weight:600;padding:5px 8px;border:.5px solid var(--border2);border-radius:7px;background:var(--bg);color:var(--text);"
+            oninput="manualPrice()" />
+          <span style="font-size:12px;color:var(--text3);">買進/克</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 欄4：銀樓牌價（使用者自填） -->
+    <div style="background:#FFF5F5;border:.5px solid #F09595;border-radius:var(--r2);padding:16px;">
+      <div style="font-size:12px;color:var(--red);font-weight:600;margin-bottom:4px;">🏪 銀樓牌價（自行輸入）</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">各銀樓價格不同，請自行查詢填入</div>
+
+      <div style="margin-bottom:10px;">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">銀樓賣出（你買入）— 新台幣/錢</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="number" id="sy-sell-q" placeholder="例：18100" min="0" step="1"
+            style="width:130px;font-size:22px;font-weight:700;padding:5px 8px;border:.5px solid #F09595;border-radius:8px;background:#fff;color:var(--text);"
+            oninput="syncSilverStore()" />
+          <span style="font-size:12px;color:var(--text3);">元/錢</span>
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-top:3px;" id="sy-sell-g">—</div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">銀樓買進（你賣出）— 新台幣/錢</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="number" id="sy-buy-q" placeholder="例：17400" min="0" step="1"
+            style="width:130px;font-size:22px;font-weight:700;padding:5px 8px;border:.5px solid var(--border2);border-radius:8px;background:#fff;color:var(--text);"
+            oninput="syncSilverStore()" />
+          <span style="font-size:12px;color:var(--text3);">元/錢</span>
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-top:3px;" id="sy-buy-g">—</div>
+      </div>
+
+      <!-- 換算結果 -->
+      <div id="sy-result" style="border-top:.5px solid #F09595;padding-top:10px;display:none;">
+        <div style="font-size:11px;color:var(--red);font-weight:600;margin-bottom:6px;">換算結果</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div><div style="font-size:14px;font-weight:700;color:var(--text)" id="sy-sell-per-g">—</div><div style="font-size:10px;color:var(--text3)">賣出/克</div></div>
+          <div><div style="font-size:14px;font-weight:700;color:var(--text)" id="sy-sell-per-l">—</div><div style="font-size:10px;color:var(--text3)">賣出/兩</div></div>
+          <div><div style="font-size:14px;font-weight:700;color:var(--text)" id="sy-buy-per-g">—</div><div style="font-size:10px;color:var(--text3)">買進/克</div></div>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:var(--text2);" id="sy-vs-bot"></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="pstatus" id="pstatus"></div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="page-dashboard" class="page active">
+  <div class="sumgrid">
+    <div class="scard"><div class="scard-lbl">持有總克重</div><div class="scard-val" id="sg">—</div><div class="scard-sub" id="sq">—</div></div>
+    <div class="scard"><div class="scard-lbl">含工費總成本</div><div class="scard-val" id="sc">—</div><div class="scard-sub">台幣</div></div>
+    <div class="scard"><div class="scard-lbl">今日可賣回金額</div><div class="scard-val" id="sv">—</div><div class="scard-sub">以台銀買進計算</div></div>
+    <div class="scard"><div class="scard-lbl">投資損益</div><div class="scard-val" id="sp">—</div><div class="scard-sub" id="spt">—</div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">📋 各筆損益</div>
+    <div id="dash-list"></div>
+  </div>
+</div>
+
+<!-- ═══ ADD ═══ -->
+<div id="page-add" class="page">
+  <div class="section">
+    <div class="section-title">➕ 新增買入記錄</div>
+
+    <div style="font-size:13px;color:var(--text3);font-weight:600;margin-bottom:8px">① 基本資訊</div>
+    <div class="frow">
+      <div class="field">
+        <label>買入日期 ＊</label>
+        <input type="date" id="fd" onchange="pickDate(this.value)" />
+      </div>
+      <div class="field">
+        <label>商品名稱</label>
+        <input type="text" id="fn" placeholder="例：台銀黃金存摺、金飾、金條" />
+      </div>
+    </div>
+
+    <div style="font-size:13px;color:var(--text3);font-weight:600;margin-bottom:8px">② 買入當日金價（自動帶入，可手動修改）</div>
+    <div class="dpbox">
+      <div class="dpbox-hd">
+        <div class="dpbox-title" id="dp-title">請先選擇買入日期 ↑</div>
+        <div class="dpbox-note" id="dp-note"></div>
+      </div>
+
+      <!-- 金價來源選擇按鈕 -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <span style="font-size:12px;color:var(--text2);align-self:center;font-weight:600;">套用報價：</span>
+        <button id="src-btn-bot" onclick="applyPriceSrc('bot')"
+          style="padding:6px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:.5px solid #EF9F27;background:var(--gold-bg);color:var(--gold);transition:all .15s">
+          🏦 台銀報價
+        </button>
+        <button id="src-btn-intl" onclick="applyPriceSrc('intl')"
+          style="padding:6px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:.5px solid #85B7EB;background:var(--blue-bg);color:var(--blue);transition:all .15s">
+          🌍 國際報價換算
+        </button>
+        <button id="src-btn-store" onclick="applyPriceSrc('store')"
+          style="padding:6px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:.5px solid #F09595;background:#FFF5F5;color:var(--red);transition:all .15s">
+          🏪 銀樓報價
+        </button>
+      </div>
+
+      <div class="dpbox-body">
+        <div class="dpitem">
+          <div class="dpl">賣出價 / 克（你買入的價格）＊</div>
+          <input type="number" id="dp-sell" min="0" step="1" placeholder="—" oninput="dpChange()" />
+          <div class="dps" id="dp-sell-sub"></div>
+        </div>
+        <div class="dpitem secondary">
+          <div class="dpl">買進價 / 克（你賣出的價格）</div>
+          <input type="number" id="dp-buy" min="0" step="1" placeholder="—" oninput="dpChange()" />
+        </div>
+      </div>
+      <div id="dp-src-hint" style="font-size:11px;color:var(--text3);margin-top:8px;"></div>
+    </div>
+
+    <div style="font-size:13px;color:var(--text3);font-weight:600;margin-bottom:8px">③ 購買資訊 ＋ 數量</div>
+
+    <!-- 購買管道、店家、品項 -->
+    <div class="frow" style="margin-bottom:14px">
+      <div class="field">
+        <label>購買管道</label>
+        <select id="fchan">
+          <option value="">請選擇</option>
+          <option value="黃金存摺">🏦 黃金存摺（台銀/兆豐等）</option>
+          <option value="銀樓">🏪 銀樓</option>
+          <option value="金融機構">🏛️ 金融機構（非存摺）</option>
+          <option value="網路購物">🛒 網路購物</option>
+          <option value="其他">📦 其他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>店家／機構名稱</label>
+        <input type="text" id="fstore" placeholder="例：台灣銀行、大亞銀樓、蝦皮" />
+      </div>
+      <div class="field">
+        <label>品項</label>
+        <select id="fitem">
+          <option value="">請選擇</option>
+          <option value="黃金存摺">📒 黃金存摺</option>
+          <option value="金飾">💍 金飾</option>
+          <option value="金豆">🫘 金豆</option>
+          <option value="金條塊">🟨 金條塊</option>
+          <option value="金幣">🪙 金幣</option>
+          <option value="其他">📦 其他</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 三種輸入模式 -->
+    <div class="mode-toggle" style="display:grid;grid-template-columns:repeat(3,1fr);">
+      <button class="mode-btn active" id="mb-w" onclick="setMode('w')">📏 知道克重</button>
+      <button class="mode-btn" id="mb-a" onclick="setMode('a')">💵 知道花多少錢</button>
+      <button class="mode-btn" id="mb-c" onclick="setMode('c')">🔀 知道克重＋金額，幫我算報價</button>
+    </div>
+
+    <!-- 模式 W：知道克重 -->
+    <div class="mpanel active" id="mp-w">
+      <div class="frow">
+        <div class="field">
+          <label>重量單位</label>
+          <select id="fu" onchange="calcW()">
+            <option value="g">公克（g）</option>
+            <option value="qian">錢（1錢＝3.75克）</option>
+            <option value="liang">兩（1兩＝37.5克）</option>
+            <option value="oz">盎司（1oz＝31.1克）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>買入數量 ＊</label>
+          <input type="number" id="fq" placeholder="例：2" min="0" step="0.001" oninput="calcW()" />
+          <span class="hint" id="fq-hint"></span>
+        </div>
+        <div class="field">
+          <label>工費 / 手續費（台幣）</label>
+          <input type="number" id="ff" placeholder="例：500（沒有填 0）" min="0" step="1" oninput="calcW()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 模式 A：知道花多少錢 -->
+    <div class="mpanel" id="mp-a">
+      <div class="abox">
+        <div class="abox-title">💰 輸入花費金額，自動換算克重</div>
+        <div class="frow" style="margin-bottom:10px">
+          <div class="field">
+            <label>實際花了多少錢（台幣）＊</label>
+            <input type="number" id="fa-total" placeholder="例：18000" min="0" step="1" oninput="calcA()" />
+          </div>
+          <div class="field">
+            <label>其中工費（沒有填 0）</label>
+            <input type="number" id="fa-fee" placeholder="例：500" min="0" step="1" oninput="calcA()" />
+          </div>
+        </div>
+        <div class="aresult" id="ares" style="display:none">
+          <div class="aresult-main" id="ares-main">—</div>
+          <div class="aresult-sub" id="ares-sub">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模式 C：知道克重＋金額，反推報價 -->
+    <div class="mpanel" id="mp-c">
+      <div style="background:#F0FFF4;border:.5px solid #9FE1CB;border-radius:var(--r2);padding:16px;margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:4px;">🔀 交叉換算：知道克重和花費，幫你算出報價</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:14px;">適合「知道買了幾克、也知道花了多少錢，但不清楚當時金價」的情況</div>
+        <div class="frow" style="margin-bottom:10px">
+          <div class="field">
+            <label>買入克重 ＊</label>
+            <input type="number" id="fc-grams" placeholder="例：5.657" min="0" step="0.001" oninput="calcC()" />
+            <span class="hint" id="fc-grams-hint"></span>
+          </div>
+          <div class="field">
+            <label>實際花了多少錢（台幣）＊</label>
+            <input type="number" id="fc-total" placeholder="例：29587" min="0" step="1" oninput="calcC()" />
+          </div>
+          <div class="field">
+            <label>其中工費（沒有填 0）</label>
+            <input type="number" id="fc-fee" placeholder="例：2300" min="0" step="1" oninput="calcC()" />
+          </div>
+        </div>
+        <div id="cres" style="background:#fff;border-radius:8px;padding:14px;border:.5px solid #9FE1CB;display:none;">
+          <div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:10px;">✅ 換算結果（自動填入上方金價欄）</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <div><div style="font-size:22px;font-weight:700;color:var(--text)" id="cres-g">—</div><div style="font-size:11px;color:var(--text3)">當時金價/克</div></div>
+            <div><div style="font-size:22px;font-weight:700;color:var(--text)" id="cres-q">—</div><div style="font-size:11px;color:var(--text3)">當時金價/錢</div></div>
+            <div><div style="font-size:22px;font-weight:700;color:var(--text)" id="cres-avg">—</div><div style="font-size:11px;color:var(--text3)">含工費平均/克</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-top:8px;" id="cres-detail"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview" id="preview"></div>
+
+    <div class="field" style="margin-bottom:18px">
+      <label>備註（選填）</label>
+      <textarea id="fnote" placeholder="例：收據號碼 A12345、成色 9999、買來送禮…"></textarea>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-gold" onclick="saveRec()" style="font-size:16px;padding:12px 28px">💾 儲存這筆記錄</button>
+      <button class="btn" onclick="clearForm()">清除重填</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RECORDS ═══ -->
+<div id="page-records" class="page">
+  <div class="sbar">
+    <input type="text" id="rsearch" placeholder="🔍 搜尋商品、地點、備註…" oninput="renderRecs()" />
+    <select id="rsort" onchange="renderRecs()">
+      <option value="date-desc">日期（新→舊）</option>
+      <option value="date-asc">日期（舊→新）</option>
+      <option value="pnl-desc">損益（高→低）</option>
+      <option value="cost-desc">成本（高→低）</option>
+    </select>
+    <span style="font-size:13px;color:var(--text3);white-space:nowrap" id="rcount"></span>
+  </div>
+  <div id="rlist"></div>
+</div>
+
+<!-- ═══ PRICES ═══ -->
+<div id="page-prices" class="page">
+
+  <!-- 國際金價換算工具 -->
+  <div class="section" style="margin-bottom:16px;">
+    <div class="section-title">🌍 國際金價 → 台幣換算</div>
+    <div style="font-size:13px;color:var(--text3);margin-bottom:14px;">週末台銀不報價，可用這裡的國際金價自行換算參考價格</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;">
+      <div class="field" style="min-width:140px;">
+        <label>國際金價</label>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="number" id="intl-usd" placeholder="例：3100" min="0" step="1"
+            style="font-size:18px;font-weight:700;padding:8px 10px;border:.5px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);width:130px;"
+            oninput="calcIntl()" />
+          <span style="font-size:13px;color:var(--text3);">USD/oz</span>
+        </div>
+      </div>
+      <div class="field" style="min-width:120px;">
+        <label>美元匯率</label>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="number" id="intl-rate" placeholder="例：32.5" min="0" step="0.01" value="32.5"
+            style="font-size:18px;font-weight:700;padding:8px 10px;border:.5px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);width:110px;"
+            oninput="calcIntl()" />
+          <span style="font-size:13px;color:var(--text3);">TWD/USD</span>
+        </div>
+      </div>
+      <div id="intl-result" style="flex:1;min-width:200px;background:var(--gold-bg);border:.5px solid #EF9F27;border-radius:var(--r2);padding:14px 16px;display:none;">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:4px;">換算結果（純參考，非台銀牌告）</div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;">
+          <div><div style="font-size:24px;font-weight:700;color:var(--gold)" id="intl-g">—</div><div style="font-size:12px;color:var(--text3);">台幣/克</div></div>
+          <div><div style="font-size:24px;font-weight:700;color:var(--gold)" id="intl-q">—</div><div style="font-size:12px;color:var(--text3);">台幣/錢</div></div>
+          <div><div style="font-size:20px;font-weight:700;color:var(--gold)" id="intl-l">—</div><div style="font-size:12px;color:var(--text3);">台幣/兩</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 歷史金價表 -->
+  <div class="section">
+    <div class="section-title">📅 台銀歷史金價</div>
+    <div style="font-size:13px;color:var(--text3);margin-bottom:6px;">資料來源：rate.bot.com.tw　單位：台幣 / 克（盤後牌告）</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:14px;">⚪ 週六、週日台銀不開盤，無牌告價屬正常現象</div>
+    <table class="ptable">
+      <thead><tr><th>日期</th><th>銀行買進（你賣出）</th><th>銀行賣出（你買入）</th><th>價差</th></tr></thead>
+      <tbody id="ptbody"></tbody>
+    </table>
+  </div>
+
+  <!-- 備份區：就在歷史金價下方 -->
+  <div class="section">
+    <div class="section-title">💾 備份 ＆ 還原</div>
+    <div style="background:var(--red-bg);border:.5px solid var(--red);border-radius:var(--r2);padding:14px 16px;margin-bottom:20px;font-size:14px;line-height:1.9;color:var(--red);">
+      ⚠️ <strong>重要提醒：</strong>你的記錄存在瀏覽器裡，以下情況會導致資料消失：<br>
+      清除瀏覽器快取　／　換一台電腦　／　換一個瀏覽器　／　重灌電腦<br>
+      <strong>請定期按「匯出備份」把資料存到電腦或雲端！</strong>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:20px;">
+      <button onclick="exportBackup()" style="padding:24px 20px;border-radius:var(--r);font-size:17px;font-weight:700;cursor:pointer;background:var(--gold);color:#fff;border:none;display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <span style="font-size:36px;">📤</span>
+        匯出備份
+        <span style="font-size:13px;font-weight:400;opacity:.85;">把記錄存成檔案到電腦</span>
+      </button>
+      <button onclick="document.getElementById('import-file').click()" style="padding:24px 20px;border-radius:var(--r);font-size:17px;font-weight:700;cursor:pointer;background:var(--green);color:#fff;border:none;display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <span style="font-size:36px;">📥</span>
+        匯入還原
+        <span style="font-size:13px;font-weight:400;opacity:.85;">從備份檔案讀回記錄</span>
+      </button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(this)" />
+    </div>
+    <div id="backup-status" style="margin-bottom:16px;font-size:14px;display:none;padding:10px 14px;border-radius:8px;"></div>
+    <div style="background:var(--surface2);border-radius:var(--r2);padding:16px 18px;font-size:14px;color:var(--text2);line-height:2.1;">
+      <div style="font-weight:700;color:var(--text);margin-bottom:8px;">📖 怎麼用？</div>
+      <div>📤 <strong>匯出備份：</strong>按下後電腦自動下載 <code>黃金記帳本備份_日期.json</code> 檔案</div>
+      <div style="padding-left:24px;color:var(--text3);margin-bottom:10px;">→ 存到 Google 雲端硬碟或桌面，就完成備份了</div>
+      <div>📥 <strong>匯入還原：</strong>選剛才存的 <code>.json</code> 檔案</div>
+      <div style="padding-left:24px;color:var(--text3);margin-bottom:10px;">→ 選「取代」（換電腦時用）或「合併」（兩台電腦同步用）</div>
+      <div>🔄 <strong>建議頻率：</strong>每次新增記錄後就備份一次，養成習慣最安全</div>
+    </div>
+    <div style="margin-top:16px;padding:12px 16px;background:var(--green-bg);border-radius:var(--r2);font-size:14px;color:var(--green);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <span id="backup-rec-count">目前共有 0 筆記錄</span>
+      <span style="font-size:12px;opacity:.8;">上次備份：<span id="last-backup-time">尚未備份</span></span>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- MODAL -->
+<div class="mbd" id="modal" onclick="if(event.target===this)closeM()">
+  <div class="mbox" style="max-width:560px;">
+    <div class="mhd">
+      <span class="mtitle" id="m-title">詳情</span>
+      <button class="mclose" onclick="closeM()">✕</button>
+    </div>
+
+    <!-- 檢視模式 -->
+    <div id="m-view">
+      <div id="m-body"></div>
+      <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="m-edit-btn" style="background:var(--gold-bg);color:var(--gold);border-color:var(--gold)">✏️ 修改這筆</button>
+        <button class="btn btn-danger btn-sm" id="m-del">🗑️ 刪除</button>
+        <button class="btn btn-sm" onclick="closeM()">關閉</button>
+      </div>
+    </div>
+
+    <!-- 編輯模式 -->
+    <div id="m-edit" style="display:none;">
+      <div style="font-size:13px;color:var(--text3);margin-bottom:14px;padding:8px 12px;background:var(--gold-bg);border-radius:8px;border:.5px solid #EF9F27;">
+        ✏️ 修改下方資料後，點「儲存修改」即可更新
+      </div>
+
+      <div class="frow">
+        <div class="field"><label>買入日期</label><input type="date" id="e-date" /></div>
+        <div class="field"><label>商品名稱</label><input type="text" id="e-name" /></div>
+      </div>
+      <div class="frow">
+        <div class="field">
+          <label>購買管道</label>
+          <select id="e-chan">
+            <option value="">請選擇</option>
+            <option value="黃金存摺">🏦 黃金存摺</option>
+            <option value="銀樓">🏪 銀樓</option>
+            <option value="金融機構">🏛️ 金融機構</option>
+            <option value="網路購物">🛒 網路購物</option>
+            <option value="其他">📦 其他</option>
+          </select>
+        </div>
+        <div class="field"><label>店家名稱</label><input type="text" id="e-store" /></div>
+        <div class="field">
+          <label>品項</label>
+          <select id="e-item">
+            <option value="">請選擇</option>
+            <option value="黃金存摺">📒 黃金存摺</option>
+            <option value="金飾">💍 金飾</option>
+            <option value="金豆">🫘 金豆</option>
+            <option value="金條塊">🟨 金條塊</option>
+            <option value="金幣">🪙 金幣</option>
+            <option value="其他">📦 其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="field"><label>購買地點</label><input type="text" id="e-place" /></div>
+      </div>
+
+      <div style="background:var(--gold-bg);border:.5px solid #EF9F27;border-radius:var(--r2);padding:14px;margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:10px;">買入當日金價（台幣/克）</div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <div class="field" style="flex:1;min-width:120px;">
+            <label>銀行賣出（你買入的價格）</label>
+            <input type="number" id="e-sell" min="0" step="1" oninput="eUpdateCalc()" style="font-size:18px;font-weight:700;" />
+            <span class="hint" id="e-sell-sub"></span>
+          </div>
+          <div class="field" style="flex:1;min-width:120px;">
+            <label>銀行買進（你賣出的價格）</label>
+            <input type="number" id="e-buy" min="0" step="1" />
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--blue-bg);border:.5px solid #85B7EB;border-radius:var(--r2);padding:14px;margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:10px;">重量 ＆ 成本</div>
+        <div class="frow">
+          <div class="field">
+            <label>克重</label>
+            <input type="number" id="e-grams" min="0" step="0.001" oninput="eUpdateCalc()" />
+            <span class="hint" id="e-grams-sub"></span>
+          </div>
+          <div class="field">
+            <label>工費（台幣）</label>
+            <input type="number" id="e-fee" min="0" step="1" oninput="eUpdateCalc()" />
+          </div>
+          <div class="field">
+            <label>含工費總成本（台幣）</label>
+            <input type="number" id="e-cost" min="0" step="1" oninput="eCostChanged()" style="font-size:16px;font-weight:700;" />
+            <span class="hint">直接改金額也可以</span>
+          </div>
+        </div>
+        <div id="e-calc-hint" style="font-size:12px;color:var(--text2);margin-top:6px;padding:6px 10px;background:var(--surface);border-radius:6px;"></div>
+      </div>
+
+      <div class="field" style="margin-bottom:16px;">
+        <label>備註</label>
+        <textarea id="e-note" style="min-height:60px;resize:vertical;font-size:15px;padding:10px 12px;border:.5px solid var(--border2);border-radius:var(--r2);background:var(--bg);color:var(--text);width:100%;"></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="saveEdit()" style="font-size:15px;padding:10px 24px;">💾 儲存修改</button>
+        <button class="btn btn-sm" onclick="cancelEdit()">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══ 台銀歷史金價 [銀行買進, 銀行賣出] TWD/g ═══ */
+const BOT = {
+  "2026-03-27":[4514,4568],"2026-03-26":[4499,4553],"2026-03-25":[4438,4491],
+  "2026-03-24":[4384,4437],"2026-03-23":[4330,4382],"2026-03-20":[4768,4824],
+  "2026-03-19":[4757,4813],"2026-03-18":[5022,5080],"2026-03-17":[5101,5160],
+  "2026-03-16":[5121,5180],"2026-03-13":[5200,5260],"2026-03-12":[5273,5334],
+  "2026-03-11":[5259,5319],"2026-03-10":[5266,5327],"2026-03-09":[5189,5249],
+  "2026-03-06":[5149,5208],"2026-03-05":[5229,5289],"2026-03-04":[5262,5322],
+  "2026-03-03":[5198,5258],"2026-03-02":[5408,5469],"2026-02-26":[5155,5214],
+  "2026-02-25":[5180,5239],"2026-02-24":[5201,5260],"2026-02-23":[5177,5236],
+  "2026-02-13":[4982,5040],"2026-02-12":[5092,5151],"2026-02-11":[5139,5198],
+  "2026-02-10":[5097,5156],"2026-02-09":[5056,5115],"2026-02-06":[4949,5007],
+  "2026-02-05":[4924,4982],"2026-02-04":[5091,5149],"2026-02-03":[4947,5004],
+  "2026-02-02":[4817,4873],"2026-01-30":[5211,5267],"2026-01-29":[5563,5622],
+  "2026-01-28":[5286,5343],"2026-01-27":[5107,5162],"2026-01-26":[5122,5177],
+  "2026-01-23":[5001,5055],"2026-01-22":[4880,4932],"2026-01-21":[4897,4950],
+  "2026-01-20":[4767,4818],"2026-01-19":[4720,4771],"2026-01-16":[4657,4708],
+  "2026-01-15":[4655,4706],"2026-01-14":[4682,4733],"2026-01-13":[4635,4686],
+  "2026-01-12":[4636,4687],"2026-01-09":[4525,4575],"2026-01-08":[4479,4528],
+  "2026-01-07":[4477,4526],"2026-01-06":[4508,4557],"2026-01-05":[4455,4504],
+  "2026-01-02":[4388,4436],"2025-12-31":[4350,4398],"2025-12-30":[4388,4436],
+  "2025-12-29":[4506,4555],"2025-12-26":[4538,4587],"2025-12-24":[4518,4567],
+  "2025-12-23":[4522,4571],"2025-12-22":[4450,4499],"2025-12-19":[4363,4411],
+  "2025-12-18":[4368,4416],"2025-12-17":[4359,4407],"2025-12-16":[4318,4365],
+  "2025-12-15":[4353,4401],"2025-12-12":[4273,4320],"2025-12-11":[4212,4259],
+  "2025-12-10":[4193,4240],"2025-12-09":[4175,4221],"2025-12-08":[4199,4245],
+  "2025-12-05":[4224,4271],"2025-12-04":[4202,4249],"2025-12-03":[4213,4260],
+  "2025-12-02":[4234,4281],"2025-12-01":[4258,4305],"2025-11-28":[4200,4246],
+  "2025-11-27":[4163,4209],"2025-11-26":[4162,4208],"2025-11-25":[4167,4213],
+  "2025-11-24":[4076,4121],"2025-11-21":[4058,4103],"2025-11-20":[4069,4114],
+  "2025-11-19":[4084,4129],"2025-11-18":[4000,4045],"2025-11-17":[4063,4108],
+  "2025-11-14":[4154,4200],"2025-11-13":[4186,4232],"2025-11-12":[4096,4142],
+  "2025-11-11":[4099,4145],"2025-11-10":[4042,4087],"2025-11-07":[3977,4021],
+  "2025-11-06":[3964,4008],"2025-11-05":[3928,3972],"2025-11-04":[3944,3988],
+  "2025-11-03":[3959,4003]
+};
+
+function botLookup(date){
+  if(BOT[date]) return {p:BOT[date], d:date};
+  const dt=new Date(date);
+  for(let i=1;i<=5;i++){
+    dt.setDate(dt.getDate()-1);
+    const k=dt.toISOString().split('T')[0];
+    if(BOT[k]) return {p:BOT[k], d:k};
+  }
+  return null;
+}
+
+/* ═══ STATE ═══ */
+let recs=[], todaySell=0, todayBuy=0, iMode='w';
+const UNIT={g:1,qian:3.75,liang:37.5,oz:31.1035};
+try{ recs=JSON.parse(localStorage.getItem('gv4')||'[]'); }catch(_){}
+function save(){ try{localStorage.setItem('gv4',JSON.stringify(recs));}catch(_){} }
+function N(n,d=0){ return n.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+
+/* ═══ NAV ═══ */
+function goPage(name){
+  ['dashboard','add','records','prices'].forEach(p=>{
+    const el=document.getElementById('page-'+p);
+    if(el) el.classList.toggle('active',p===name);
+  });
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',['dashboard','add','records','prices'][i]===name);
+  });
+  if(name==='records') renderRecs();
+  if(name==='prices')  { renderPT(); updateBackupCount(); }
+  if(name==='dashboard') renderDash();
+}
+function updateBackupCount(){
+  const el=document.getElementById('backup-rec-count');
+  if(el) el.textContent=`目前共有 ${recs.length} 筆記錄`;
+  const last=localStorage.getItem('last_backup');
+  const el2=document.getElementById('last-backup-time');
+  if(el2) el2.textContent=last?new Date(last).toLocaleString('zh-TW'):'尚未備份';
+}
+
+/* ═══ TODAY PRICE ═══ */
+function setPrice(buy,sell,usd,src){
+  todayBuy=buy; todaySell=sell;
+
+  // 主顯示：新台幣/錢（台灣人最熟悉）
+  const sellQ = sell>0 ? sell*3.75 : 0;
+  const buyQ  = buy>0  ? buy*3.75  : 0;
+  document.getElementById('ts-qian').textContent = sellQ>0 ? N(sellQ,0) : '—';
+  document.getElementById('tb-qian').textContent = buyQ>0  ? N(buyQ,0)  : '—';
+  document.getElementById('ts-g-sub').textContent = sell>0 ? `每克 NT$${N(sell,0)}` : '—';
+  document.getElementById('tb-g-sub').textContent = buy>0  ? `每克 NT$${N(buy,0)}`  : '—';
+
+  // 保留 ts/tb for internal use (hidden legacy ids may still be referenced)
+  const tsEl=document.getElementById('ts'); if(tsEl) tsEl.textContent=sell>0?'NT$'+N(sell):'—';
+  const tbEl=document.getElementById('tb'); if(tbEl) tbEl.textContent=buy>0?'NT$'+N(buy):'—';
+  const tsSubEl=document.getElementById('ts-sub'); if(tsSubEl) tsSubEl.textContent='';
+
+  if(sell>0) document.getElementById('m-sell').value=sell;
+  if(buy>0)  document.getElementById('m-buy').value=buy;
+  if(usd>0)  { document.getElementById('intl-usd-live').value=usd; }
+
+  const st=document.getElementById('pstatus');
+  const now=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+  st.className='pstatus ok';
+  st.textContent=`✓ ${src}  ${now}　買進 NT$${N(buyQ,0)}/錢 (${N(buy,0)}/克)　賣出 NT$${N(sellQ,0)}/錢 (${N(sell,0)}/克)`;
+
+  syncIntl(); // re-calc jinya reference
+  renderDash();
+}
+
+function manualPrice(){
+  const s=parseFloat(document.getElementById('m-sell').value)||0;
+  const b=parseFloat(document.getElementById('m-buy').value)||0;
+  if(s>0||b>0) setPrice(b||Math.round(s*.995),s||Math.round(b*1.005),0,'手動輸入');
+}
+// ═══ Google Apps Script API（每天自動更新金價來源）═══
+const GAS_API = 'https://script.google.com/macros/s/AKfycbxQ7YTYcE7eU1Gr1aNvrGqV6ZvZiViOqKF3T-lIB3uY-rvSglaP5cpDRCsc_GMY6MhL/exec';
+
+async function loadFromGAS(){
+  const st = document.getElementById('pstatus');
+  try {
+    st.className='pstatus loading'; st.textContent='⟳ 正在從雲端載入最新金價…'; st.style.display='block';
+    const res  = await fetch(GAS_API + '?t=' + Date.now());
+    const data = await res.json();
+    if(data.error) throw new Error(data.error);
+    // 把雲端資料合併進 BOT（雲端優先）
+    Object.entries(data.prices).forEach(([date,arr])=>{ BOT[date]=arr; });
+    // 快取到 localStorage 供離線使用
+    try{ localStorage.setItem('gas_prices', JSON.stringify(data.prices)); }catch(_){}
+    st.className='pstatus ok';
+    st.textContent=`✅ 金價已更新 ${data.count} 筆（最新：${data.latest}，來源：${data.source}）`;
+    applyTodayPrice();
+  } catch(e) {
+    // 雲端失敗 → 用 localStorage 快取
+    try{
+      const cached = JSON.parse(localStorage.getItem('gas_prices')||'{}');
+      if(Object.keys(cached).length > 0){
+        Object.entries(cached).forEach(([d,a])=>{ BOT[d]=a; });
+        st.className='pstatus loading';
+        st.textContent='⚠️ 雲端連線失敗，使用上次快取資料';
+      } else {
+        st.className='pstatus err';
+        st.textContent='⚠️ 雲端連線失敗，使用內建資料（請確認網路）';
+      }
+    }catch(_){ st.className='pstatus err'; st.textContent='⚠️ 使用內建資料'; }
+    applyTodayPrice();
+  }
+}
+
+function applyTodayPrice(){
+  const today = new Date().toISOString().split('T')[0];
+  const r = botLookup(today);
+  if(r) setPrice(r.p[0], r.p[1], 0, `台銀${r.d!==today?'（'+r.d+'）':''}`);
+  renderDash();
+}
+
+async function fetchToday(){
+  await loadFromGAS();
+  const today = new Date().toISOString().split('T')[0];
+  if(!BOT[today]){
+    const st = document.getElementById('pstatus');
+    const r = botLookup(today);
+    if(r) st.textContent += `（今日未開盤，顯示 ${r.d} 資料）`;
+    else { st.className='pstatus err'; st.textContent='⚠️ 今日台銀尚未報價，請稍後再試'; }
+  }
+}
+
+/* ═══ ADD FORM ═══ */
+function pickDate(date){
+  if(!date) return;
+  const r=botLookup(date);
+  const titleEl=document.getElementById('dp-title');
+  const noteEl=document.getElementById('dp-note');
+  const sellEl=document.getElementById('dp-sell');
+  const buyEl=document.getElementById('dp-buy');
+  const subEl=document.getElementById('dp-sell-sub');
+  if(r){
+    sellEl.value=r.p[1]; buyEl.value=r.p[0];
+    titleEl.textContent=`${date} 台銀盤後牌告`;
+    noteEl.textContent=r.d!==date?`（${date} 非交易日，使用 ${r.d} 資料）`:'';
+    subEl.textContent=`= NT$${N(r.p[1]*3.75,0)} /錢　NT$${N(r.p[1]*37.5,0)} /兩`;
+  } else {
+    sellEl.value=''; buyEl.value='';
+    titleEl.textContent=`${date}（超出內建範圍，請手動填入）`;
+    noteEl.textContent=''; subEl.textContent='';
+  }
+  updatePreview();
+}
+function dpChange(){
+  const s=parseFloat(document.getElementById('dp-sell').value)||0;
+  document.getElementById('dp-sell-sub').textContent = s>0
+    ?`= NT$${N(s*3.75,0)} /錢　NT$${N(s*37.5,0)} /兩`:'';
+  updatePreview();
+}
+/* ═══ 金價來源套用 ═══ */
+function applyPriceSrc(src){
+  const hintEl = document.getElementById('dp-src-hint');
+  let sell=0, buy=0, label='';
+
+  if(src==='bot'){
+    // 台銀報價（從當日日期查）
+    const date = document.getElementById('fd').value;
+    const r = date ? getBotPriceForDate(date) : null;
+    if(r){ sell=r.p[1]; buy=r.p[0]; label=`🏦 台銀 ${r.d} 盤後牌告`; }
+    else { hintEl.textContent='⚠ 找不到台銀報價，請確認日期或手動輸入'; return; }
+  } else if(src==='intl'){
+    // 國際金價換算
+    const usd  = parseFloat(document.getElementById('intl-usd-live').value)||0;
+    const rate = parseFloat(document.getElementById('intl-rate-live').value)||0;
+    if(usd>0&&rate>0){
+      sell = Math.round(usd*rate/31.1035);
+      buy  = Math.round(sell*0.995);
+      label=`🌍 國際金價 $${usd}/oz × ${rate} 換算`;
+    } else { hintEl.textContent='⚠ 請先在頂部填入國際金價和匯率'; return; }
+  } else if(src==='store'){
+    // 銀樓報價（從頂部銀樓欄讀取）
+    const syq = parseFloat(document.getElementById('sy-sell-q').value)||0;
+    const byq = parseFloat(document.getElementById('sy-buy-q').value)||0;
+    if(syq>0){ sell=Math.round(syq/3.75); label='🏪 銀樓報價換算'; }
+    if(byq>0){ buy =Math.round(byq/3.75); }
+    if(!syq&&!byq){ hintEl.textContent='⚠ 請先在頂部「銀樓牌價」欄填入報價'; return; }
+  }
+
+  if(sell>0){ document.getElementById('dp-sell').value=sell; }
+  if(buy>0)  document.getElementById('dp-buy').value=buy;
+  dpChange();
+  hintEl.textContent=`✓ 已套用：${label}`;
+  // highlight active source button
+  ['bot','intl','store'].forEach(s=>{
+    const btn=document.getElementById(`src-btn-${s}`);
+    if(btn) btn.style.opacity = s===src ? '1' : '0.5';
+  });
+}
+
+function getBotPriceForDate(date){ return botLookup(date); }
+
+function setMode(m){
+  iMode=m;
+  ['w','a','c'].forEach(x=>{
+    const btn=document.getElementById('mb-'+x);
+    const panel=document.getElementById('mp-'+x);
+    if(btn) btn.classList.toggle('active',x===m);
+    if(panel) panel.classList.toggle('active',x===m);
+  });
+  updatePreview();
+}
+
+function calcW(){ updatePreview(); }
+
+function calcA(){
+  const total=parseFloat(document.getElementById('fa-total').value)||0;
+  const fee  =parseFloat(document.getElementById('fa-fee').value)||0;
+  const sell =parseFloat(document.getElementById('dp-sell').value)||0;
+  const res=document.getElementById('ares');
+  if(total>0&&sell>0){
+    const gm=(total-fee)/sell;
+    document.getElementById('ares-main').textContent=`${gm.toFixed(3)} 公克`;
+    document.getElementById('ares-sub').textContent=
+      `= ${(gm/3.75).toFixed(3)} 錢 / ${(gm/37.5).toFixed(4)} 兩　｜　純金費用 NT$${N(total-fee,0)}　工費 NT$${N(fee,0)}`;
+    res.style.display='block';
+  } else { res.style.display='none'; }
+  updatePreview();
+}
+
+function calcC(){
+  const grams = parseFloat(document.getElementById('fc-grams').value)||0;
+  const total = parseFloat(document.getElementById('fc-total').value)||0;
+  const fee   = parseFloat(document.getElementById('fc-fee').value)||0;
+  const res   = document.getElementById('cres');
+  const hint  = document.getElementById('fc-grams-hint');
+
+  if(grams>0) hint.textContent=`= ${(grams/3.75).toFixed(3)} 錢 / ${(grams/37.5).toFixed(4)} 兩`;
+  else hint.textContent='';
+
+  if(grams>0 && total>0){
+    const goldMoney = total - fee;
+    const pricePerG = goldMoney / grams;  // 純金報價/克
+    const pricePerQ = pricePerG * 3.75;
+    const avgPerG   = total / grams;      // 含工費平均/克
+
+    document.getElementById('cres-g').textContent   = `NT$${N(pricePerG,0)}/克`;
+    document.getElementById('cres-q').textContent   = `NT$${N(pricePerQ,0)}/錢`;
+    document.getElementById('cres-avg').textContent = `NT$${N(avgPerG,0)}/克`;
+    document.getElementById('cres-detail').textContent =
+      `純金花費 NT$${N(goldMoney,0)}　工費 NT$${N(fee,0)}　總計 NT$${N(total,0)}`;
+    res.style.display='block';
+
+    // 自動填入②金價欄
+    document.getElementById('dp-sell').value = Math.round(pricePerG);
+    dpChange();
+    document.getElementById('dp-src-hint').textContent=`✓ 已從交叉換算自動填入（純金報價 NT$${N(pricePerG,0)}/克）`;
+  } else {
+    res.style.display='none';
+  }
+  updatePreview();
+}
+
+function updatePreview(){
+  const box=document.getElementById('preview');
+  const sell=parseFloat(document.getElementById('dp-sell').value)||0;
+  let grams=0,cost=0;
+
+  if(iMode==='w'){
+    const u=document.getElementById('fu').value;
+    const q=parseFloat(document.getElementById('fq').value)||0;
+    const f=parseFloat(document.getElementById('ff').value)||0;
+    const hint=document.getElementById('fq-hint');
+    if(q>0){ grams=q*UNIT[u]; hint.textContent=`= ${grams.toFixed(3)} 公克 / ${(grams/3.75).toFixed(3)} 錢`; }
+    else hint.textContent='';
+    if(q>0&&sell>0) cost=grams*sell+f;
+  } else if(iMode==='a'){
+    const t=parseFloat(document.getElementById('fa-total').value)||0;
+    const f=parseFloat(document.getElementById('fa-fee').value)||0;
+    if(t>0&&sell>0){ grams=(t-f)/sell; cost=t; }
+  } else if(iMode==='c'){
+    const g=parseFloat(document.getElementById('fc-grams').value)||0;
+    const t=parseFloat(document.getElementById('fc-total').value)||0;
+    if(g>0&&t>0){ grams=g; cost=t; }
+  }
+
+  if(grams<=0||cost<=0){ box.style.display='none'; return; }
+  box.style.display='flex';
+  const avg=cost/grams;
+  const val=todayBuy>0?grams*todayBuy:0;
+  const pnl=val>0?val-cost:null;
+  const pct=pnl!==null?pnl/cost*100:null;
+  box.innerHTML=
+    `<span class="ptag ptag-g">${(grams/3.75).toFixed(3)} 錢 = ${grams.toFixed(3)} g</span>`+
+    `<span class="ptag ptag-t">總成本 NT$${N(cost,0)}</span>`+
+    `<span class="ptag ptag-a">平均 NT$${N(avg,0)}/g = NT$${N(avg*3.75,0)}/錢</span>`+
+    (pnl!==null?`<span class="ptag ${pnl>=0?'ptag-up':'ptag-dn'}">今日若賣出 ${pnl>=0?'+':''}NT$${N(Math.abs(pnl),0)} (${pct>=0?'+':''}${pct.toFixed(1)}%)</span>`:'');
+}
+
+function clearForm(){
+  ['fd','fn','fnote','fq','ff','fa-total','fa-fee','fc-grams','fc-total','fc-fee','fstore'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('fchan').value='';
+  document.getElementById('fitem').value='';
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('fd').value=today;
+  document.getElementById('fu').value='g';
+  document.getElementById('fq-hint').textContent='';
+  document.getElementById('ares').style.display='none';
+  const cres=document.getElementById('cres'); if(cres) cres.style.display='none';
+  document.getElementById('preview').style.display='none';
+  document.getElementById('dp-src-hint').textContent='';
+  ['bot','intl','store'].forEach(s=>{
+    const btn=document.getElementById('src-btn-'+s); if(btn) btn.style.opacity='1';
+  });
+  pickDate(today);
+}
+function saveRec(){
+  const date=document.getElementById('fd').value;
+  const name=(document.getElementById('fn').value.trim())||'黃金';
+  const note=document.getElementById('fnote').value.trim();
+  const chan=document.getElementById('fchan').value;
+  const store=document.getElementById('fstore').value.trim();
+  const item=document.getElementById('fitem').value;
+  const sell=parseFloat(document.getElementById('dp-sell').value)||0;
+  const buy =parseFloat(document.getElementById('dp-buy').value)||0;
+  if(!date){ alert('請選擇買入日期'); return; }
+  if(!sell){ alert('請在②區填寫當日金價（或用套用報價按鈕）'); return; }
+  let grams=0,cost=0,fee=0;
+  if(iMode==='w'){
+    const u=document.getElementById('fu').value;
+    const q=parseFloat(document.getElementById('fq').value);
+    fee=parseFloat(document.getElementById('ff').value)||0;
+    if(!q||isNaN(q)){ alert('請填寫買入數量'); return; }
+    grams=q*UNIT[u]; cost=grams*sell+fee;
+  } else if(iMode==='a'){
+    const t=parseFloat(document.getElementById('fa-total').value);
+    fee=parseFloat(document.getElementById('fa-fee').value)||0;
+    if(!t||isNaN(t)){ alert('請填寫花費金額'); return; }
+    grams=(t-fee)/sell; cost=t;
+  } else if(iMode==='c'){
+    const g=parseFloat(document.getElementById('fc-grams').value);
+    const t=parseFloat(document.getElementById('fc-total').value);
+    fee=parseFloat(document.getElementById('fc-fee').value)||0;
+    if(!g||isNaN(g)){ alert('請填寫克重'); return; }
+    if(!t||isNaN(t)){ alert('請填寫花費金額'); return; }
+    grams=g; cost=t;
+  }
+  recs.push({id:Date.now(),date,name,note,chan,store,item,grams,cost,fee,sell,buy,iMode,createdAt:new Date().toISOString()});
+  recs.sort((a,b)=>b.date.localeCompare(a.date));
+  save(); renderDash();
+  alert('✅ 已儲存！');
+  clearForm(); goPage('records');
+}
+
+/* ═══ DASHBOARD ═══ */
+function renderDash(){
+  const ref=todayBuy||(BOT[new Date().toISOString().split('T')[0]]||[])[0]||0;
+  const tg=recs.reduce((s,r)=>s+r.grams,0);
+  const tc=recs.reduce((s,r)=>s+r.cost,0);
+  const tv=ref>0?tg*ref:0;
+  const pnl=tv-tc, pct=tc>0?pnl/tc*100:0;
+  document.getElementById('sg').textContent=tg>0?N(tg,2)+' g':'—';
+  document.getElementById('sq').textContent=tg>0?`${(tg/3.75).toFixed(2)} 錢 / ${(tg/31.1035).toFixed(4)} oz`:'—';
+  document.getElementById('sc').textContent=tc>0?'NT$ '+N(tc,0):'—';
+  document.getElementById('sv').textContent=tv>0?'NT$ '+N(tv,0):'—';
+  const pel=document.getElementById('sp'),ptl=document.getElementById('spt');
+  if(tc>0){
+    pel.textContent=(pnl>=0?'▲ +NT$ ':'▼ -NT$ ')+N(Math.abs(pnl),0);
+    pel.className='scard-val '+(pnl>0?'up':pnl<0?'dn':'');
+    ptl.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';
+  } else { pel.textContent='—'; pel.className='scard-val'; ptl.textContent='—'; }
+  const dl=document.getElementById('dash-list');
+  if(recs.length===0){ dl.innerHTML='<div class="empty">尚無記錄，點「➕ 新增」開始記帳</div>'; return; }
+  dl.innerHTML=recs.slice(0,6).map(r=>miniC(r,ref)).join('');
+  if(recs.length>6) dl.innerHTML+=`<div style="text-align:center;padding:12px"><button class="btn btn-sm" onclick="goPage('records')">查看全部 ${recs.length} 筆 →</button></div>`;
+}
+function miniC(r,ref){
+  const v=ref>0?r.grams*ref:0, pnl=v-r.cost, pct=r.cost>0?pnl/r.cost*100:0;
+  const cls=pnl>0?'up':pnl<0?'dn':'flat';
+  return `<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:.5px solid var(--border);flex-wrap:wrap;gap:8px;cursor:pointer" onclick="openM(${r.id})">
+    <div>
+      <div style="font-size:13px;color:var(--text3)">${r.date}${r.place?' · '+r.place:''}</div>
+      <div style="font-size:17px;font-weight:700">${r.name}</div>
+      <div style="font-size:13px;color:var(--text2)">${(r.grams/3.75).toFixed(3)} 錢（${r.grams.toFixed(2)}g）· 成本 NT$${N(r.cost,0)}</div>
+    </div>
+    <div style="text-align:right">
+      <div class="rr-pnl ${cls}">${pnl>=0?'+':'-'}NT$${N(Math.abs(pnl),0)}</div>
+      <div class="rr-pct ${cls}">${pct>=0?'+':''}${pct.toFixed(1)}%</div>
+    </div>
+  </div>`;
+}
+
+/* ═══ RECORDS ═══ */
+function renderRecs(){
+  const q=(document.getElementById('rsearch')?.value||'').toLowerCase();
+  const sort=document.getElementById('rsort')?.value||'date-desc';
+  const ref=todayBuy||(BOT[new Date().toISOString().split('T')[0]]||[])[0]||0;
+  let list=recs.filter(r=>!q||(r.name+r.place+r.note).toLowerCase().includes(q));
+  list.sort((a,b)=>{
+    if(sort==='date-asc') return a.date.localeCompare(b.date);
+    if(sort==='date-desc') return b.date.localeCompare(a.date);
+    const pa=ref>0?a.grams*ref-a.cost:0, pb=ref>0?b.grams*ref-b.cost:0;
+    if(sort==='pnl-desc') return pb-pa;
+    return b.cost-a.cost;
+  });
+  document.getElementById('rcount').textContent=`共 ${list.length} 筆`;
+  const el=document.getElementById('rlist');
+  if(!list.length){ el.innerHTML='<div class="empty">沒有符合的記錄</div>'; return; }
+  el.innerHTML=list.map(r=>recCard(r,ref)).join('');
+}
+function recCard(r,ref){
+  const v=ref>0?r.grams*ref:0, pnl=v-r.cost, pct=r.cost>0?pnl/r.cost*100:0;
+  const cls=pnl>0?'up':pnl<0?'dn':'flat';
+  const avg=r.grams>0?r.cost/r.grams:0;
+  const br=botLookup(r.date);
+  const dayprice=br
+    ?`買入日台銀賣出 <strong>NT$${N(br.p[1],0)}/g</strong> = <strong>NT$${N(br.p[1]*3.75,0)}/錢</strong>　｜　台銀買進 NT$${N(br.p[0],0)}/g${br.d!==r.date?' （'+br.d+'）':''}`
+    :`買入時金價 NT$${N(r.sell,0)}/g = NT$${N(r.sell*3.75,0)}/錢`;
+  const chanTag = r.chan ? `<span class="rtag rtag-p">${r.chan}</span>` : '';
+  const storeTag = r.store ? `<span class="rtag rtag-p">🏪 ${r.store}</span>` : '';
+  const itemTag = r.item ? `<span class="rtag rtag-g">${r.item}</span>` : '';
+  return `<div class="rec">
+    <div class="rec-head">
+      <div class="record-left">
+        <div class="rl-date">${r.date}${r.place?' &nbsp;📍 '+r.place:''}</div>
+        <div class="rl-name">${r.name}</div>
+        <div class="rl-tags">
+          <span class="rtag rtag-g">${(r.grams/3.75).toFixed(3)} 錢（${r.grams.toFixed(3)} g）</span>
+          ${itemTag}${chanTag}${storeTag}
+          ${r.fee>0?`<span class="rtag rtag-f">工費 NT$${N(r.fee,0)}</span>`:''}
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="rr-pnl ${cls}">${pnl>=0?'▲ +':pnl<0?'▼ ':' '}NT$${N(Math.abs(pnl),0)}</div>
+        <div class="rr-pct ${cls}">${pct>=0?'+':''}${pct.toFixed(2)}%</div>
+        ${v>0?`<div style="font-size:12px;color:var(--text3);margin-top:2px">今日估值 NT$${N(v,0)}</div>`:''}
+      </div>
+    </div>
+    <div class="rec-body">
+      <div><div class="rs-lbl">含工費總成本</div><div class="rs-val">NT$ ${N(r.cost,0)}</div></div>
+      <div><div class="rs-lbl">平均成本/克</div><div class="rs-val">NT$ ${N(avg,0)}</div></div>
+      <div><div class="rs-lbl">平均成本/錢</div><div class="rs-val">NT$ ${N(avg*3.75,0)}</div></div>
+      <div><div class="rs-lbl">今日台銀買進/克</div><div class="rs-val">${ref>0?'NT$ '+N(ref,0):'—'}</div></div>
+    </div>
+    <div class="rec-dayprice">${dayprice}</div>
+    ${r.note?`<div style="margin-top:8px;font-size:13px;color:var(--text3)">📝 ${r.note}</div>`:''}
+    <div class="rec-actions">
+      <button class="btn btn-sm" data-action="detail" data-id="${r.id}">詳情</button>
+      <button class="btn btn-sm" style="background:var(--gold-bg);color:var(--gold);border-color:var(--gold)" data-action="edit" data-id="${r.id}">✏️ 修改</button>
+      <button class="btn btn-danger btn-sm" data-action="delete" data-id="${r.id}">🗑️ 刪除</button>
+    </div>
+  </div>`;
+}
+
+/* ═══ 國際金價即時聯動 ═══ */
+function syncIntl(){
+  const usd  = parseFloat(document.getElementById('intl-usd-live').value)||0;
+  const rate = parseFloat(document.getElementById('intl-rate-live').value)||0;
+
+  if(usd>0 && rate>0){
+    const twdG = usd * rate / 31.1035;
+    const twdQ = twdG * 3.75;
+    document.getElementById('live-twdg').textContent = 'NT$ '+N(twdG,0);
+    document.getElementById('live-twdq').textContent = 'NT$ '+N(twdQ,0);
+    const twdlEl=document.getElementById('live-twdl'); if(twdlEl) twdlEl.textContent='NT$ '+N(twdG*37.5,0);
+
+    // vs 台銀比較
+    const vsEl = document.getElementById('intl-vs-bot');
+    if(todaySell>0){
+      const diff = twdG - todaySell;
+      const pct  = (diff/todaySell*100).toFixed(1);
+      vsEl.style.display='block';
+      vsEl.innerHTML=`國際 vs 台銀賣出：<strong style="color:${diff>=0?'var(--green)':'var(--red)'}">${diff>=0?'+':''}NT$${N(diff,0)}/克 (${diff>=0?'+':''}${pct}%)</strong>`;
+    } else {
+      vsEl.style.display='none';
+    }
+
+    // 銀樓參考價（假日或台銀沒報價時顯示）
+    const jinyaEl   = document.getElementById('jinya-ref');
+    const jinyaText = document.getElementById('jinya-text');
+    const bankLabel = document.getElementById('bank-label');
+    const today = new Date().toISOString().split('T')[0];
+    const hasBotToday = !!BOT[today];
+    if(!hasBotToday && jinyaEl){
+      // 銀樓通常比國際金價加 2~5%
+      const jinyaBuy  = Math.round(twdQ * 1.01);  // 銀樓買進 ≈ 國際+1%
+      const jinyaSell = Math.round(twdQ * 1.04);  // 銀樓賣出 ≈ 國際+4%
+      jinyaEl.style.display='block';
+      jinyaText.innerHTML=`買進參考 <strong>NT$${N(jinyaBuy,0)}</strong> / 賣出參考 <strong>NT$${N(jinyaSell,0)}</strong>（新台幣/錢）<br><span style="font-size:10px;color:var(--text3)">※ 依國際金價 +1~4% 估算，實際以銀樓公告為準</span>`;
+      if(bankLabel) bankLabel.textContent='🏦 台銀今日未報價（假日）';
+    } else {
+      if(jinyaEl) jinyaEl.style.display='none';
+      if(bankLabel) bankLabel.textContent='🏦 台銀牌告黃金價格';
+    }
+
+  } else {
+    document.getElementById('live-twdg').textContent='—';
+    document.getElementById('live-twdq').textContent='—';
+    const twdlEl=document.getElementById('live-twdl'); if(twdlEl) twdlEl.textContent='—';
+    document.getElementById('intl-vs-bot').style.display='none';
+    const jinyaEl=document.getElementById('jinya-ref'); if(jinyaEl) jinyaEl.style.display='none';
+  }
+
+  // sync 歷史金價頁的換算器
+  const p=document.getElementById('intl-usd');
+  const r=document.getElementById('intl-rate');
+  if(p&&usd>0) p.value=usd;
+  if(r&&rate>0) r.value=rate;
+  if(p||r) calcIntl();
+}
+
+async function fetchIntlPrice(){
+  const btn=document.getElementById('fetch-intl-btn');
+  const st=document.getElementById('intl-live-status');
+  btn.disabled=true; btn.textContent='🌍 查詢中…';
+  st.textContent='正在抓取國際金價與匯率…';
+
+  if(typeof sendPrompt==='function'){
+    const today=new Date().toISOString().split('T')[0];
+    sendPrompt(`請幫我查詢今日（${today}）國際黃金現貨價格（USD/oz）以及美元兌台幣即時匯率（TWD/USD），查到後請用以下格式回傳：
+INTL_PRICE_DATA: {"type":"intl_price_result","usd_oz":0,"usd_twd":0,"source":"來源名稱"}
+請填入實際數字後回傳。`);
+    st.textContent='查詢中，等 Claude 回覆後自動填入…';
+  } else {
+    st.textContent='⚠ 請手動輸入 USD/oz 和匯率';
+  }
+  btn.disabled=false; btn.textContent='🌍 抓取國際金價';
+}
+
+// Listen for intl price reply from Claude
+window.addEventListener('message', e=>{
+  try{
+    const d=typeof e.data==='string'?JSON.parse(e.data):e.data;
+    if(d&&d.type==='gold_price_result'){
+      setPrice(+d.buy||0,+d.sell||0,+d.usd_oz||0,d.source||'台銀');
+      if(d.usd_oz){
+        document.getElementById('intl-usd-live').value=d.usd_oz;
+        if(d.usd_twd) document.getElementById('intl-rate-live').value=(+d.usd_twd).toFixed(2);
+        syncIntl();
+      }
+    }
+    if(d&&d.type==='intl_price_result'){
+      const usd=+d.usd_oz||0, rate=+d.usd_twd||0;
+      if(usd>0) document.getElementById('intl-usd-live').value=usd;
+      if(rate>0) document.getElementById('intl-rate-live').value=rate.toFixed(2);
+      syncIntl();
+      const st=document.getElementById('intl-live-status');
+      const now=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+      st.textContent=`✓ ${d.source||''}  ${now}　USD/oz: $${usd}　匯率: ${rate.toFixed(2)}`;
+    }
+  }catch(_){}
+});
+
+/* ═══ 銀樓牌價換算 ═══ */
+function syncSilverStore(){
+  const sellQ = parseFloat(document.getElementById('sy-sell-q').value)||0;
+  const buyQ  = parseFloat(document.getElementById('sy-buy-q').value)||0;
+  const res   = document.getElementById('sy-result');
+
+  if(sellQ>0 || buyQ>0){
+    res.style.display='block';
+    const sellG = sellQ / 3.75;
+    const buyG  = buyQ  / 3.75;
+    const sellL = sellQ * 10;
+    // per-gram
+    document.getElementById('sy-sell-g').textContent = sellQ>0 ? `每克 NT$${N(sellG,0)}` : '';
+    document.getElementById('sy-buy-g').textContent  = buyQ>0  ? `每克 NT$${N(buyG,0)}`  : '';
+    document.getElementById('sy-sell-per-g').textContent = sellQ>0 ? `NT$${N(sellG,0)}/克` : '—';
+    document.getElementById('sy-sell-per-l').textContent = sellQ>0 ? `NT$${N(sellL,0)}/兩` : '—';
+    document.getElementById('sy-buy-per-g').textContent  = buyQ>0  ? `NT$${N(buyG,0)}/克`  : '—';
+
+    // vs 台銀比較
+    const vsBotEl = document.getElementById('sy-vs-bot');
+    if(todaySell>0 && sellQ>0){
+      const diff = sellG - todaySell;
+      const pct  = (diff/todaySell*100).toFixed(1);
+      vsBotEl.innerHTML = `銀樓賣出 vs 台銀賣出：<strong style="color:${diff>=0?'var(--red)':'var(--green)'}">${diff>=0?'+':''}NT$${N(diff,0)}/克 (${diff>=0?'+':''}${pct}%)</strong>`;
+    } else {
+      vsBotEl.textContent = '';
+    }
+  } else {
+    res.style.display='none';
+  }
+}
+
+/* ═══ 國際金價換算（歷史金價頁用） ═══ */
+function calcIntl(){
+  const usd  = parseFloat(document.getElementById('intl-usd')?.value)||0;
+  const rate = parseFloat(document.getElementById('intl-rate')?.value)||0;
+  const res  = document.getElementById('intl-result');
+  if(usd>0 && rate>0){
+    const twdG = usd * rate / 31.1035;
+    document.getElementById('intl-g').textContent = 'NT$ '+N(twdG,0);
+    document.getElementById('intl-q').textContent = 'NT$ '+N(twdG*3.75,0);
+    document.getElementById('intl-l').textContent = 'NT$ '+N(twdG*37.5,0);
+    if(res) res.style.display='block';
+  } else {
+    if(res) res.style.display='none';
+  }
+}
+
+/* ═══ PRICE TABLE ═══ */
+function renderPT(){
+  const today = new Date().toISOString().split('T')[0];
+
+  // Generate full date range from earliest BOT date to today
+  const botDates = Object.keys(BOT).sort();
+  const startDate = new Date(botDates[0]);
+  const endDate   = new Date(today);
+  const allDates  = [];
+  for(let d=new Date(endDate); d>=startDate; d.setDate(d.getDate()-1)){
+    allDates.push(d.toISOString().split('T')[0]);
+  }
+
+  const DAY = ['日','一','二','三','四','五','六'];
+
+  document.getElementById('ptbody').innerHTML = allDates.map(d=>{
+    const dt  = new Date(d+'T00:00:00');
+    const dow = dt.getDay(); // 0=Sun, 6=Sat
+    const isWeekend = (dow===0||dow===6);
+    const isHoliday = !BOT[d] && !isWeekend;
+    const hl  = d===today;
+    const dayLabel = `（${DAY[dow]}）`;
+
+    if(BOT[d]){
+      const [buy,sell]=BOT[d];
+      return `<tr ${hl?'style="background:var(--gold-bg);font-weight:700"':''}>
+        <td>${d.replace(/-/g,'/')}${dayLabel}${hl?' ◀ 今日':''}</td>
+        <td>NT$ ${N(buy)}<span style="font-size:11px;color:var(--text3);"> = ${N(buy*3.75,0)}/錢</span></td>
+        <td style="color:var(--gold)">NT$ ${N(sell)}<span style="font-size:11px;color:var(--text3);"> = ${N(sell*3.75,0)}/錢</span></td>
+        <td style="font-size:13px;color:var(--text3);">${N(sell-buy)}</td>
+      </tr>`;
+    } else {
+      // Weekend or holiday — show greyed out row
+      const reason = isWeekend ? (dow===6?'週六休市':'週日休市') : '國定假日';
+      return `<tr style="opacity:.45;">
+        <td style="color:var(--text3);">${d.replace(/-/g,'/')}${dayLabel}</td>
+        <td colspan="3" style="font-size:13px;color:var(--text3);font-style:italic;">— ${reason}，台銀不報價 —</td>
+      </tr>`;
+    }
+  }).join('');
+}
+
+/* ═══ MODAL ═══ */
+let editingId = null;
+
+function openM(id){
+  const r=recs.find(x=>x.id===id); if(!r) return;
+  editingId=id;
+  const ref=todayBuy||(BOT[new Date().toISOString().split('T')[0]]||[])[0]||0;
+  const v=ref>0?r.grams*ref:0, pnl=v-r.cost, pct=r.cost>0?pnl/r.cost*100:0;
+  const br=botLookup(r.date);
+  document.getElementById('m-title').textContent=r.name;
+
+  const rows=[
+    ['買入日期',r.date],['商品名稱',r.name],
+    ['購買管道',r.chan||'—'],['店家名稱',r.store||'—'],['品項',r.item||'—'],
+    ['購買地點',r.place||'—'],
+    ['重量（克）',r.grams.toFixed(4)+' g'],
+    ['重量（錢）',(r.grams/3.75).toFixed(4)+' 錢'],
+    ['重量（兩）',(r.grams/37.5).toFixed(5)+' 兩'],
+    ['重量（盎司）',(r.grams/31.1035).toFixed(5)+' oz'],
+    ['買入日台銀賣出/克',br?`NT$ ${N(br.p[1],0)}`:`NT$ ${N(r.sell,0)}`],
+    ['買入日台銀賣出/錢',br?`NT$ ${N(br.p[1]*3.75,0)}`:'-'],
+    ['買入日台銀買進/克',br?`NT$ ${N(br.p[0],0)}`:`NT$ ${N(r.buy,0)}`],
+    ['工費',r.fee>0?`NT$ ${N(r.fee,0)}`:'無'],
+    ['含工費總成本',`NT$ ${N(r.cost,0)}`],
+    ['平均成本/克',`NT$ ${N(r.cost/r.grams,0)}`],
+    ['平均成本/錢',`NT$ ${N(r.cost/r.grams*3.75,0)}`],
+    ['今日台銀買進/克',ref>0?`NT$ ${N(ref,0)}`:'—'],
+    ['今日可賣回金額',v>0?`NT$ ${N(v,0)}`:'—'],
+    ['未實現損益',`${pnl>=0?'▲ +':'▼ '}NT$${N(Math.abs(pnl),0)} (${pct>=0?'+':''}${pct.toFixed(2)}%)`],
+    ['備註',r.note||'—'],
+    ['建立時間',new Date(r.createdAt).toLocaleString('zh-TW')],
+  ];
+  document.getElementById('m-body').innerHTML=rows.map(([l,v])=>
+    `<div class="drow"><span class="dlbl">${l}</span><span class="dval">${v}</span></div>`).join('');
+  document.getElementById('m-del').onclick=()=>delRec(id);
+  document.getElementById('m-edit-btn').onclick=()=>startEdit(id);
+
+  // show view, hide edit
+  document.getElementById('m-view').style.display='block';
+  document.getElementById('m-edit').style.display='none';
+  document.getElementById('modal').classList.add('open');
+}
+
+function startEdit(id){
+  const r=recs.find(x=>x.id===id); if(!r) return;
+  editingId=id;
+
+  // populate edit fields
+  document.getElementById('e-date').value=r.date;
+  document.getElementById('e-name').value=r.name;
+  document.getElementById('e-chan').value=r.chan||'';
+  document.getElementById('e-store').value=r.store||'';
+  document.getElementById('e-item').value=r.item||'';
+  document.getElementById('e-place').value=r.place||'';
+  document.getElementById('e-sell').value=r.sell||'';
+  document.getElementById('e-buy').value=r.buy||'';
+  document.getElementById('e-grams').value=r.grams.toFixed(4);
+  document.getElementById('e-fee').value=r.fee||0;
+  document.getElementById('e-cost').value=r.cost.toFixed(0);
+  document.getElementById('e-note').value=r.note||'';
+
+  eUpdateCalc();
+
+  document.getElementById('m-view').style.display='none';
+  document.getElementById('m-edit').style.display='block';
+  document.getElementById('m-title').textContent='✏️ 修改記錄';
+}
+
+function eUpdateCalc(){
+  const sell=parseFloat(document.getElementById('e-sell').value)||0;
+  const grams=parseFloat(document.getElementById('e-grams').value)||0;
+  const fee=parseFloat(document.getElementById('e-fee').value)||0;
+
+  // sell sub hint
+  const sellSub=document.getElementById('e-sell-sub');
+  sellSub.textContent = sell>0 ? `= NT$${N(sell*3.75,0)}/錢　NT$${N(sell*37.5,0)}/兩` : '';
+
+  // grams sub hint
+  const gramsSub=document.getElementById('e-grams-sub');
+  gramsSub.textContent = grams>0 ? `= ${(grams/3.75).toFixed(4)} 錢 / ${(grams/37.5).toFixed(5)} 兩` : '';
+
+  // auto-compute cost from grams × sell + fee
+  if(grams>0 && sell>0){
+    const computed=grams*sell+fee;
+    document.getElementById('e-cost').value=computed.toFixed(0);
+    document.getElementById('e-calc-hint').textContent=
+      `${grams.toFixed(4)}g × NT$${N(sell,0)}/g + 工費NT$${N(fee,0)} = NT$${N(computed,0)}`;
+  } else {
+    document.getElementById('e-calc-hint').textContent='';
+  }
+}
+
+function eCostChanged(){
+  // user manually changed total cost — clear calc hint to avoid confusion
+  document.getElementById('e-calc-hint').textContent='（已手動修改總成本）';
+}
+
+function saveEdit(){
+  const id=editingId; if(!id) return;
+  const idx=recs.findIndex(x=>x.id===id); if(idx<0) return;
+
+  const sell=parseFloat(document.getElementById('e-sell').value)||0;
+  const grams=parseFloat(document.getElementById('e-grams').value)||0;
+  if(!sell){ alert('請填寫銀行賣出金價'); return; }
+  if(!grams){ alert('請填寫克重'); return; }
+
+  const cost=parseFloat(document.getElementById('e-cost').value)||grams*sell;
+
+  recs[idx]={
+    ...recs[idx],
+    date:  document.getElementById('e-date').value,
+    name:  document.getElementById('e-name').value.trim()||'黃金',
+    chan:  document.getElementById('e-chan').value,
+    store: document.getElementById('e-store').value.trim(),
+    item:  document.getElementById('e-item').value,
+    place: document.getElementById('e-place').value.trim(),
+    sell,
+    buy:   parseFloat(document.getElementById('e-buy').value)||0,
+    grams,
+    fee:   parseFloat(document.getElementById('e-fee').value)||0,
+    cost,
+    note:  document.getElementById('e-note').value.trim(),
+    updatedAt: new Date().toISOString(),
+  };
+  recs.sort((a,b)=>b.date.localeCompare(a.date));
+  save(); renderDash(); renderRecs();
+  closeM();
+  // re-open view mode with updated data
+  setTimeout(()=>openM(id),100);
+}
+
+function cancelEdit(){
+  document.getElementById('m-view').style.display='block';
+  document.getElementById('m-edit').style.display='none';
+  document.getElementById('m-title').textContent=recs.find(x=>x.id===editingId)?.name||'詳情';
+}
+
+function closeM(){
+  document.getElementById('modal').classList.remove('open');
+  editingId=null;
+}
+
+/* ═══ DELETE with custom confirm ═══ */
+function delRec(id){
+  // custom confirm — avoids sandbox blocking window.confirm
+  const r=recs.find(x=>x.id===id); if(!r) return;
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px';
+  overlay.innerHTML=`
+    <div style="background:#fff;border-radius:14px;padding:28px 24px;max-width:360px;width:100%;text-align:center">
+      <div style="font-size:36px;margin-bottom:12px">🗑️</div>
+      <div style="font-size:17px;font-weight:700;margin-bottom:6px">確定要刪除？</div>
+      <div style="font-size:14px;color:#6B6355;margin-bottom:22px">${r.date}　${r.name}<br>${(r.grams/3.75).toFixed(3)} 錢・成本 NT$${N(r.cost,0)}</div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button id="confirm-del-yes" style="padding:10px 28px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;background:#A32D2D;color:#fff;border:none">確定刪除</button>
+        <button id="confirm-del-no"  style="padding:10px 28px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#F5F2EA;color:#1A1712;border:.5px solid rgba(0,0,0,.18)">取消</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  document.getElementById('confirm-del-yes').onclick=()=>{
+    recs=recs.filter(x=>x.id!==id);
+    save(); renderDash(); renderRecs();
+    document.body.removeChild(overlay);
+    closeM();
+  };
+  document.getElementById('confirm-del-no').onclick=()=>document.body.removeChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) document.body.removeChild(overlay); };
+}
+
+/* ═══ EVENT DELEGATION for record card buttons ═══ */
+document.addEventListener('click', e=>{
+  const btn=e.target.closest('[data-action]');
+  if(!btn) return;
+  const action=btn.dataset.action;
+  const id=parseInt(btn.dataset.id);
+  if(action==='detail') openM(id);
+  if(action==='edit')  { openM(id); setTimeout(()=>startEdit(id),60); }
+  if(action==='delete') delRec(id);
+});
+
+/* ═══ 備份 & 還原 ═══ */
+function exportBackup(){
+  if(recs.length===0){ showBackupStatus('error','目前沒有任何記錄可以備份'); return; }
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    exportedDate: new Date().toLocaleDateString('zh-TW'),
+    count: recs.length,
+    records: recs
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const date = new Date().toISOString().split('T')[0];
+  a.href     = url;
+  a.download = `黃金記帳本備份_${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  // save last backup time
+  localStorage.setItem('last_backup', new Date().toISOString());
+  const lastEl = document.getElementById('last-backup-time');
+  if(lastEl) lastEl.textContent = new Date().toLocaleString('zh-TW');
+  showBackupStatus('ok', `✅ 已匯出 ${recs.length} 筆記錄！請把檔案存到 Google 雲端硬碟或安全的地方`);
+}
+
+function importBackup(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      // support both raw array and wrapped format
+      const imported = Array.isArray(data) ? data : (data.records || []);
+      if(!imported.length){ showBackupStatus('error','❌ 備份檔裡沒有記錄，請確認檔案是否正確'); return; }
+
+      // ask user: replace or merge
+      const overlay = document.createElement('div');
+      overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px';
+      overlay.innerHTML=`
+        <div style="background:#fff;border-radius:14px;padding:28px 24px;max-width:380px;width:100%;text-align:center">
+          <div style="font-size:36px;margin-bottom:10px">📥</div>
+          <div style="font-size:17px;font-weight:700;margin-bottom:8px">匯入 ${imported.length} 筆記錄</div>
+          <div style="font-size:14px;color:#6B6355;margin-bottom:6px">備份日期：${data.exportedDate||'未知'}</div>
+          <div style="font-size:14px;color:#6B6355;margin-bottom:22px">目前已有 <strong>${recs.length}</strong> 筆記錄，請選擇：</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button id="imp-replace" style="padding:12px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;background:#BA7517;color:#fff;border:none">取代（清除現有，載入備份）</button>
+            <button id="imp-merge"   style="padding:12px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;background:#EAF3DE;color:#0F6E56;border:.5px solid #0F6E56">合併（保留現有＋加入備份）</button>
+            <button id="imp-cancel" style="padding:10px;border-radius:8px;font-size:14px;cursor:pointer;background:#F5F2EA;color:#6B6355;border:.5px solid rgba(0,0,0,.15)">取消</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+
+      document.getElementById('imp-replace').onclick=()=>{
+        recs = imported;
+        recs.sort((a,b)=>b.date.localeCompare(a.date));
+        save(); renderDash(); renderRecs();
+        document.body.removeChild(overlay);
+        showBackupStatus('ok',`✅ 已載入 ${imported.length} 筆記錄`);
+      };
+      document.getElementById('imp-merge').onclick=()=>{
+        // merge by id, avoid duplicates
+        const existIds = new Set(recs.map(r=>r.id));
+        const newOnes  = imported.filter(r=>!existIds.has(r.id));
+        recs = [...recs, ...newOnes];
+        recs.sort((a,b)=>b.date.localeCompare(a.date));
+        save(); renderDash(); renderRecs();
+        document.body.removeChild(overlay);
+        showBackupStatus('ok',`✅ 合併完成！新增 ${newOnes.length} 筆，共 ${recs.length} 筆`);
+      };
+      document.getElementById('imp-cancel').onclick=()=>document.body.removeChild(overlay);
+    } catch(err) {
+      showBackupStatus('error','❌ 檔案格式有誤，請確認是否為正確的備份檔');
+    }
+  };
+  reader.readAsText(file);
+  input.value=''; // reset so same file can be re-selected
+}
+
+function showBackupStatus(type, msg){
+  const el = document.getElementById('backup-status');
+  el.style.display='block';
+  el.style.background = type==='ok' ? 'var(--green-bg)' : 'var(--red-bg)';
+  el.style.color      = type==='ok' ? 'var(--green)'    : 'var(--red)';
+  el.textContent = msg;
+  if(type==='ok') setTimeout(()=>{ el.style.display='none'; }, 5000);
+}
+const TODAY=new Date().toISOString().split('T')[0];
+document.getElementById('fd').value=TODAY;
+pickDate(TODAY);
+// 開啟時自動從 Google Sheet 載入最新金價
+loadFromGAS();
+renderDash();
+</script>
+</body>
+</html>
